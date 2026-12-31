@@ -30,6 +30,7 @@
     "node": ">=22.19.0"
   },
   "pi": {
+    "messages": "read-only",
     "extensions": [
       "./extensions"
     ]

@@ -469,7 +469,7 @@ function resolveWithPunctuation(candidate: string, cwd: string): ResolvedSpan | 
  * carried by the block instead.
  *
  * Returned `files` are de-duplicated by path, and resolution stops after
- * `MAX_RESOLVE_CANDIDATES` tokens so a huge paste stays fast.
+ * `MAX_RESOLVE_CANDIDATES` path-like tokens so a huge paste stays fast.
  */
 export function extractAttachments(text: string, cwd: string): { text: string; files: Attachment[] } {
   const matches: Array<{ attachment: Attachment; from: number; to: number }> = [];
@@ -477,6 +477,9 @@ export function extractAttachments(text: string, cwd: string): { text: string; f
   let examined = 0;
   for (const token of scanCandidateTokens(text)) {
     if (examined >= MAX_RESOLVE_CANDIDATES) break;
+    let start = 0;
+    while (start < 2 && start < token.text.length && LEADING_PUNCTUATION.includes(token.text[start]!)) start++;
+    if (!isDeliberatePathReference(token.text.slice(start))) continue;
     examined += 1;
 
     const resolved = resolveWithPunctuation(token.text, cwd);

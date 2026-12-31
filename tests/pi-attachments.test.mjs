@@ -334,6 +334,16 @@ test("a 8000-candidate paste does not block the input", () => {
   assert.ok(elapsedMs < 250, `expected the cap to keep this fast, took ${elapsedMs.toFixed(0)}ms`);
 });
 
+test("ordinary words do not exhaust the candidate cap before a trailing path", () => {
+  const prose = Array.from({ length: MAX_RESOLVE_CANDIDATES + 40 }, (_, index) => `word${index}`).join(" ");
+  const text = `${prose} ${notesPath}`;
+  const parsed = extractAttachments(text, sandbox);
+
+  assert.equal(parsed.files.length, 1);
+  assert.equal(parsed.files[0].path, notesPath);
+  assert.equal(parsed.text, text);
+});
+
 test("builds the prompt with the user's words first", () => {
   const files = [{ path: notesPath, name: "notes.md", size: 8, image: false }];
 
